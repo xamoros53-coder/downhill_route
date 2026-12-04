@@ -1,0 +1,109 @@
+/* estable.css — cargar DESPUÉS de app.css. El panel inferior ya no cambia de alto por avisos ni por la barra de progreso. */
+@media (max-width: 720px) {
+  #panel { overflow: visible; }
+  #miRuta { position: relative; border-radius: 24px 24px 0 0; }
+  /* El aviso de estado flota sobre el mapa, justo encima del panel, con una × para cerrarlo */
+  #estadoWrap { position: absolute; left: 12px; right: 12px; bottom: calc(100% + 10px); z-index: 12; border-radius: 14px; background: rgba(255,255,255,.97); box-shadow: 0 2px 10px rgba(0,0,0,.22); }
+  #estadoWrap[hidden] { display: none; }
+  #estadoWrap #estadoRuta { padding: 10px 46px 10px 14px; color: #1d2b24; font-size: 13px; line-height: 1.35; text-align: left; max-height: 36vh; overflow-y: auto; }
+  #estadoCerrar { position: absolute; top: 0; right: 0; width: 44px; height: 44px; border: 0; border-radius: 14px; background: none; color: #5b6670; font-size: 24px; line-height: 1; cursor: pointer; }
+  /* La barra de progreso va pegada al borde superior de la hoja, sin ocupar sitio */
+  #progresoZona { position: absolute; left: 0; right: 0; top: 0; z-index: 2; border-radius: 24px 24px 0 0; }
+}
+/* Pulso del contador «N bajadas en tu ruta» al añadir una */
+#resumenSheet.pulso { animation: resumenPulso 1.1s ease-out; border-radius: 8px; }
+@keyframes resumenPulso { 0% { background: #cfe8d6; box-shadow: 0 0 0 4px #cfe8d6; } 100% { background: transparent; box-shadow: 0 0 0 4px transparent; } }
+@media (prefers-reduced-motion: reduce) { #resumenSheet.pulso { animation: none; background: #cfe8d6; } }
+
+/* rediseno.css — cargar después de app.css y estable.css */
+
+/* ---- Mapa limpio ---- */
+#estadoRuta.conteo { display: none !important; }        /* el recuento de bajadas va dentro de la hoja */
+.sec-mas, .acciones, #config { display: none !important; }   /* Importar GPX y Configuración viven en el menú */
+#btnBorrarTodo { margin-top: 12px; color: #b3261e !important; }
+@media (max-width: 720px) {
+  #estadoWrap #estadoCerrar { display: block; }
+  .maplibregl-ctrl-zoom-in, .maplibregl-ctrl-zoom-out { display: none !important; }
+  body:not(.mapa-girado) .maplibregl-ctrl-group:has(.maplibregl-ctrl-compass) { display: none !important; }
+}
+
+/* ---- Hoja inferior por estados (móvil) ---- */
+#hojaTitulo, #zonaInfo, #chipsRuta, #btnExportar, #estadoCerrar { display: none; }
+@media (max-width: 720px) {
+  .ctl-ruta { display: none !important; }                /* modo y circular pasan a las chips */
+  body:not(.modo-seguir) #barraRuta { grid-template-columns: 1fr; gap: 8px; padding: 14px 16px 14px !important; touch-action: none; }
+  body:not(.modo-seguir) #hojaTitulo { grid-column: 1 / -1; grid-row: 1; display: flex; align-items: center; justify-content: space-between; min-height: 36px; }
+  #hojaTxt { font-size: 18px; font-weight: 700; color: var(--ink); }
+  #btnVerLista { height: 44px; padding: 0 4px; border: 0; background: none; color: var(--brand); font-size: 14px; font-weight: 600; cursor: pointer; }
+  body:not(.modo-seguir) #zonaInfo { grid-column: 1 / -1; grid-row: 2; display: block; margin-top: -6px; font-size: 13px; color: #5b6670; }
+  body:not(.modo-seguir) #chipsRuta { grid-column: 1 / -1; grid-row: 2; display: flex; gap: 8px; }
+  .chipR { height: 36px; padding: 0 14px; border: 0; border-radius: 18px; background: var(--brand-soft); color: var(--brand-dark); font-size: 14px; font-weight: 600; cursor: pointer; }
+  .chipR[aria-pressed="true"] { box-shadow: inset 0 0 0 1.5px var(--brand); background: #d4ead9; }
+  #chipModo { box-shadow: none; background: var(--brand-soft); }
+
+  /* qué se ve en cada estado */
+  #miRuta.est-vacio #barraRuta #botonesRuta, #miRuta.est-vacio #chipsRuta, #miRuta.est-vacio #btnVerLista, #miRuta.est-vacio #detalleWrap { display: none; }
+  #miRuta.est-seleccion #zonaInfo, #miRuta.est-ruta #zonaInfo { display: none; }
+  #miRutaLista .vacio { display: none; }
+  body.modo-seguir #hojaTitulo, body.modo-seguir #zonaInfo, body.modo-seguir #chipsRuta { display: none !important; }
+
+  /* con ruta se mantienen las chips y «Generar ruta»; se suman «Seguir ruta» y «Exportar GPX» */
+  #miRuta.est-ruta #botonesRuta { flex-wrap: wrap; }
+  #miRuta.est-ruta #botonesRuta #btnSeguir { order: 1; flex: 1 1 100%; }
+  #miRuta.est-ruta #botonesRuta #btnSeguir:not(.activo) { background: var(--brand); color: #fff; }
+  #miRuta.est-ruta #botonesRuta #btnGenerar, #miRuta.est-ruta #botonesRuta #btnExportar { flex: 1 1 0; min-height: 48px; padding: 0 8px; background: #fff; color: var(--brand-dark); border: 1.5px solid var(--brand-line); border-radius: 14px; font-family: inherit; font-size: 15px; font-weight: 600; }
+  #miRuta.est-ruta #botonesRuta #btnGenerar { order: 2; }
+  #miRuta.est-ruta #botonesRuta #btnExportar { display: flex; order: 3; align-items: center; justify-content: center; cursor: pointer; }
+  /* siguiendo la ruta: solo «Parar» y «Exportar GPX» */
+  body.modo-seguir #botonesRuta #btnGenerar { display: none !important; }
+  body.modo-seguir #miRuta.est-ruta #botonesRuta #btnSeguir { flex: 1 1 0; }
+
+  /* sin asa visible: el panel se desliza con el dedo sobre la barra, o se abre con «Ver lista» */
+  #btnPanelToggle .pill { display: none !important; }
+  body.modo-seguir #barraRuta { padding-top: 12px !important; }
+}
+}
+
+/* ---- Menús modales: Capas y opciones, Modo de enrutamiento, ⋯ ---- */
+#hojaMenu { position: fixed; inset: 0; z-index: 5000; }
+#hojaMenu[hidden] { display: none; }
+.hm-scrim { position: absolute; inset: 0; background: rgba(10,25,18,.45); }
+.hm-hoja { position: absolute; left: 0; right: 0; bottom: 0; max-height: 88vh; max-height: 88dvh; overflow-y: auto; background: #fff; border-radius: 24px 24px 0 0; padding: 10px 16px calc(18px + env(safe-area-inset-bottom)); box-shadow: 0 -4px 16px rgba(0,0,0,.18); color: var(--ink); }
+@media (min-width: 721px) { .hm-hoja { left: 50%; right: auto; width: 420px; transform: translateX(-50%); } }
+.hm-grab { width: 40px; height: 5px; border-radius: 3px; background: var(--brand-line); margin: 0 auto 8px; }
+.hm-cab { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+.hm-cab h2 { margin: 0; font-size: 18px; font-weight: 700; }
+.hm-x { width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: var(--ink); font-size: 26px; cursor: pointer; }
+.hm-fila { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 56px; padding: 6px 0; border: 0; border-top: 1px solid #e3ebe5; background: none; text-align: left; color: var(--ink); font-family: inherit; font-size: 15px; font-weight: 600; line-height: 1.25; }
+button.hm-fila { cursor: pointer; }
+.hm-txt small { display: block; margin-top: 2px; font-size: 12px; font-weight: 400; color: #5b6670; }
+.hm-fila.peligro { color: #b3261e; }
+.hm-sw { flex: none; position: relative; width: 44px; height: 26px; border-radius: 13px; background: #c3cdc7; transition: background .15s; }
+.hm-sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .15s; }
+.hm-fila.on .hm-sw { background: var(--brand); }
+.hm-fila.on .hm-sw::after { transform: translateX(18px); }
+.hm-seg { display: flex; gap: 6px; }
+.hm-seg button { height: 36px; padding: 0 14px; border: 0; border-radius: 18px; background: var(--brand-soft); color: var(--brand-dark); font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.hm-seg button[aria-pressed="true"] { background: var(--brand); color: #fff; }
+.hm-acc { height: 36px; padding: 0 14px; border: 1px solid #e7b4b4; border-radius: 10px; background: #fff; color: #b3261e; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.hm-chk { min-width: 20px; text-align: right; color: var(--brand); font-size: 18px; font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { .hm-sw, .hm-sw::after { transition: none; } }
+
+/* ---- Portada ---- */
+#portada { position: fixed; inset: 0; z-index: 6000; background: #1d3a2b; color: #fff; overflow: hidden; transition: opacity .35s ease; }
+#portada[hidden] { display: none; }
+#portada.saliendo { opacity: 0; pointer-events: none; }
+#portada img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 35%; }
+.p-vel { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,25,18,.25) 0%, rgba(10,25,18,0) 22%, rgba(10,25,18,.15) 45%, rgba(10,25,18,.88) 80%); }
+.p-cont { position: absolute; left: 0; right: 0; bottom: 0; max-width: 520px; margin: 0 auto; padding: 24px 24px calc(40px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 14px; }
+.p-beta { align-self: flex-start; padding: 4px 10px; border-radius: 12px; background: rgba(255,255,255,.2); font-size: 12px; font-weight: 600; letter-spacing: .04em; }
+.p-marca { font-size: 15px; font-weight: 600; opacity: .9; }
+.p-cont h1 { margin: 0; font-size: 36px; line-height: 1.1; font-weight: 700; text-shadow: 0 1px 12px rgba(0,0,0,.35); }
+.p-cont p { margin: 0 0 8px; font-size: 16px; line-height: 1.4; opacity: .92; }
+#portadaGo { height: 54px; border: 0; border-radius: 14px; background: #2a6b4a; color: #fff; font-family: inherit; font-size: 17px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 16px rgba(0,0,0,.3); }
+#portadaGo:active { filter: brightness(.92); }
+@media (prefers-reduced-motion: reduce) { #portada { transition: none; } }
+
+/* con un menú abierto, nada del mapa se asoma por detrás: perfil, escala y atribución */
+body.menu-abierto #perfilAlt, body.menu-abierto #btnPerfilVer,
+body.menu-abierto .maplibregl-ctrl-bottom-left, body.menu-abierto .maplibregl-ctrl-bottom-right { visibility: hidden; }

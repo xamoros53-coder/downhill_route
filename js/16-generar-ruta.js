@@ -70,12 +70,11 @@ function invalidarRuta() {
   document.getElementById("resumenRuta").innerHTML = "";
   document.getElementById("btnGenerar").textContent = "Generar ruta";
   detenerSeguir(); mostrarBotonSeguir(false);
-  ocultarPerfil(); actualizarPasos();
+  ocultarPerfil();
   if (hab) document.getElementById("estadoRuta").textContent = "";
 }
 
 document.getElementById("btnGenerar").addEventListener("click", async () => {
-  if (rutaGenerada) { descargarRuta(); return; }
   if (!puedeGenerar()) return;
   let nPunto = 0;
   const seleccion = miRuta.map(id => {
@@ -103,16 +102,16 @@ document.getElementById("btnGenerar").addEventListener("click", async () => {
     if (version !== versionRuta) { estado.textContent = "La selección cambió mientras se calculaba. Vuelve a generar."; return; }
     const saltos = buscarSaltos(r.segmentos);
     if (saltos.length) { avisarSaltos(saltos); return; }   // red de seguridad: no se da por buena una ruta con huecos o rectas
-    rutaGenerada = r; actualizarPasos();
+    rutaGenerada = r;
     let bi = 0;
     r.segmentos.forEach(sg => { sg.color = sg.tipo === "bajada" ? colorDe(soloBajadas[bi++].properties) : COLOR_RUTA; });
     dibujarRuta(r.segmentos);
     mostrarPerfil(r.segmentos, r.stats, seleccion.filter(x => x.punto));
-    document.getElementById("btnGenerar").textContent = "Descargar GPX";
     mostrarBotonSeguir(true);
     const sinEvitar = r.segmentos.filter(sg => sg.tipo === "enlace" && sg.conNogo === false).length;
-    estado.textContent = "Ruta lista. Revísala en el mapa y descarga el GPX."
-      + (sinEvitar ? ` ⚠ ${sinEvitar} enlace${sinEvitar === 1 ? "" : "s"} no ha${sinEvitar === 1 ? "" : "n"} podido evitar subir por alguna bajada.` : "");
+    // «Ruta lista» ya se ve en la hoja (distancia y desnivel): solo queda como aviso permanente lo que afecta a la seguridad
+    estado.textContent = sinEvitar ? `⚠ ${sinEvitar} enlace${sinEvitar === 1 ? "" : "s"} no ha${sinEvitar === 1 ? "" : "n"} podido evitar subir por alguna bajada.` : "";
+    toast("Ruta lista");
   } catch (e) {
     if (e && e.saltos && e.saltos.length) {   // ruta.js no ha podido unir algún tramo
       if (version === versionRuta) avisarSaltos(e.saltos);
@@ -129,7 +128,7 @@ function descargarRuta() {
   if (!rutaGenerada) return;
   const hoy = new Date(), z = n => String(n).padStart(2, "0");
   window.descargarGPX(rutaGenerada.gpx, `ruta-${hoy.getFullYear()}-${z(hoy.getMonth() + 1)}-${z(hoy.getDate())}.gpx`);
-  document.getElementById("estadoRuta").textContent = "GPX descargado ✓";
+  toast("GPX descargado ✓");
 }
 
 document.getElementById("btnBorrarTodo").addEventListener("click", () => {

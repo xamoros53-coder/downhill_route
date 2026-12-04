@@ -2,6 +2,7 @@
 window.APP_CONFIG = {
   DATOS_BASE: "data",                          // carpeta con las bajadas precalculadas (data/<zona>/indice.json + celdas/)
   BROUTER_URL: "https://brouter.de/brouter",   // TODO producción: tu BRouter propio (p. ej. "/api/route")
+  //BROUTER_URL: "http://localhost:17777/brouter",   // TODO producción: tu BRouter propio (p. ej. "/api/route")
 
   // ---- Búsqueda de lugares. Cada fuente es opcional: deja su URL vacía ("") para desactivarla ----
   // TODO producción: los servidores públicos son solo para uso personal/pruebas. Pon aquí tu servidor o el de un proveedor de pago.
@@ -12,7 +13,7 @@ window.APP_CONFIG = {
 };
 
 // Versión de este index.html: aparece en la consola y en el título de la pestaña
-window.APP_VERSION = "datos-v3-pirineos-es-fr";
+window.APP_VERSION = "MTB Ride Planner";
 console.log("[app] index.html versión", window.APP_VERSION);
 document.title = document.title + " · " + window.APP_VERSION;
 // Service worker (sw.js): permite abrir la app sin cobertura. Para desarrollar sin él, abre la app con ?sinsw al final de la dirección

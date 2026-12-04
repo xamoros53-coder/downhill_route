@@ -141,12 +141,28 @@ const DEM_ATRIB = 'Relieve: <a href="https://github.com/tilezen/joerd/blob/maste
 let verCurvas = true;   // el botón de curvas (03-mapa-controles.js) lo cambia y lo recuerda
 try { verCurvas = localStorage.getItem("curvas") !== "off"; } catch (e) {}
 
+// maplibre-contour puede devolver el mismo ArrayBuffer a dos peticiones de la misma tesela (caché o petición repetida).
+// MapLibre transfiere el buffer a su worker y lo deja inutilizable; la segunda vez salta «ArrayBuffer … is already detached».
+// Solución: cada respuesta del protocolo de curvas lleva su propia copia del buffer (unos pocos KB por tesela).
+function copiarBufferProtocolo(fn) {
+  const copia = (d) => d instanceof ArrayBuffer ? d.slice(0) : (ArrayBuffer.isView(d) ? d.slice() : d);
+  return function (params, a, ...resto) {
+    if (typeof a === "function") return fn(params, (err, data, ...r) => a(err, copia(data), ...r), ...resto);   // MapLibre v3: con callback
+    const r = fn(params, a, ...resto);                                                                           // MapLibre v4+: con promesa
+    return r && typeof r.then === "function" ? r.then(res => (res && res.data !== undefined) ? { ...res, data: copia(res.data) } : res) : r;
+  };
+}
+
 let demContour = null;
 if (window.mlcontour && maplibregl.addProtocol) {
+  const addProtocolOriginal = maplibregl.addProtocol;
   try {
     demContour = new mlcontour.DemSource({ url: DEM_TILES[0], encoding: "terrarium", maxzoom: 13, worker: false, cacheSize: 100, timeoutMs: 10000 });
+    // setupMaplibre registra los protocolos del plugin: se intercepta solo el de las curvas para que devuelva copias
+    try { maplibregl.addProtocol = (nombre, fn, ...r) => addProtocolOriginal.call(maplibregl, nombre, /contour/i.test(nombre) ? copiarBufferProtocolo(fn) : fn, ...r); } catch (e) {}
     demContour.setupMaplibre(maplibregl);
   } catch (e) { console.warn("[curvas] no se pudo iniciar maplibre-contour", e); demContour = null; }
+  finally { try { maplibregl.addProtocol = addProtocolOriginal; } catch (e) {} }
 } else {
   console.warn("[curvas] falta lib/maplibre-contour.min.js (o esta versión de MapLibre no tiene addProtocol): sin curvas de nivel");
 }

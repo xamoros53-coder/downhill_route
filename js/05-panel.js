@@ -10,7 +10,7 @@ function setPanel(abierto) {
 const barraRutaEl = document.getElementById("barraRuta");
 let gesto = null, huboArrastre = false;
 barraRutaEl.addEventListener("pointerdown", (e) => {
-  if (e.target.closest("#botonesRuta, .ctl-ruta, #infoPerfil")) { gesto = null; return; }
+  if (e.target.closest("#botonesRuta, .ctl-ruta, #infoPerfil, #chipsRuta, #btnVerLista")) { gesto = null; return; }
   gesto = { y: e.clientY }; huboArrastre = false;
 });
 barraRutaEl.addEventListener("pointermove", (e) => {
@@ -23,30 +23,21 @@ barraRutaEl.addEventListener("pointerup", (e) => {
 });
 barraRutaEl.addEventListener("pointercancel", () => { gesto = null; });
 barraRutaEl.addEventListener("click", (e) => {                       // toque en cualquier parte de la barra
-  if (e.target.closest("#botonesRuta, .ctl-ruta, #infoPerfil")) return;
+  if (e.target.closest("#botonesRuta, .ctl-ruta, #infoPerfil, #chipsRuta, #btnVerLista")) return;
   if (huboArrastre) { huboArrastre = false; return; }
   setPanel(!miRutaEl.classList.contains("abierto"));
 });
 
-// Al añadir una bajada o un punto: se resalta en la lista y, en móvil, el panel inferior sube un momento para enseñarla
-const PEEK_MS = 3000;       // cuánto tiempo se queda abierto el panel en móvil si el usuario no lo toca
-let peekT = null, peekActivo = false;
+// Al añadir una bajada o un punto el panel NO se mueve (antes se abría 3 s y se cerraba, y el mapa saltaba dos veces).
+// El feedback es: el toast «✓ Añadida…» (06-mi-ruta.js), el contador de la cabecera que se ilumina un momento
+// y, si la lista ya estaba abierta, la fila nueva resaltada.
 function mostrarAnadido(id) {
-  const movil = window.matchMedia("(max-width: 720px)").matches;
-  const alAbrir = movil && !miRutaEl.classList.contains("abierto");
-  if (movil) setPanel(true);
-  setTimeout(() => {
-    const el = [...document.querySelectorAll("#miRutaLista .item")].find(x => x.dataset.id === id);
-    if (!el) return;
-    el.classList.remove("nuevo"); void el.offsetWidth; el.classList.add("nuevo");
-    el.scrollIntoView({ block: "nearest", behavior: "smooth" });
-    setTimeout(() => el.classList.remove("nuevo"), 1900);
-  }, movil ? 260 : 0);
-  if (movil && (alAbrir || peekActivo)) {
-    peekActivo = true; clearTimeout(peekT);
-    peekT = setTimeout(() => { peekActivo = false; setPanel(false); }, PEEK_MS);
-  }
+  const r = document.getElementById("resumenSheet");
+  if (r) { r.classList.remove("pulso"); void r.offsetWidth; r.classList.add("pulso"); setTimeout(() => r.classList.remove("pulso"), 1200); }
+  if (!miRutaEl.classList.contains("abierto")) return;
+  const el = [...document.querySelectorAll("#miRutaLista .item")].find(x => x.dataset.id === id);
+  if (!el) return;
+  el.classList.remove("nuevo"); void el.offsetWidth; el.classList.add("nuevo");
+  el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  setTimeout(() => el.classList.remove("nuevo"), 1900);
 }
-// Si el usuario toca el panel mientras está abierto por el aviso, se queda abierto
-document.getElementById("panel").addEventListener("pointerdown", () => { clearTimeout(peekT); peekActivo = false; });
-

@@ -158,7 +158,6 @@ function renderMiRuta() {
   }
   actualizarMarcadoresInter();
   actualizarContornoRuta();
-  actualizarPasos();
 }
 
 function actualizarBotonesRuta() {
@@ -183,7 +182,7 @@ function puedeGenerar() {
   const nPun = miRuta.filter(esPunto).length;
   return nPun >= 2 || miRuta.length - nPun >= 1;
 }
-function actualizarBotonGenerar() { document.getElementById("btnGenerar").disabled = !puedeGenerar(); actualizarPasos(); }
+function actualizarBotonGenerar() { document.getElementById("btnGenerar").disabled = !puedeGenerar(); }
 document.getElementById("volverInicio").addEventListener("change", () => { invalidarRuta(); actualizarUIPuntos(); });
 document.getElementById("perfil").addEventListener("change", () => invalidarRuta());
 document.getElementById("btnInfoPerfil").addEventListener("click", () => {
