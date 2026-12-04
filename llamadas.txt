@@ -9,3 +9,22 @@ python generar.py extraer --zona huesca --pbf datos/aragon-latest.osm.pbf --sin-
 python generar.py generar --zona huesca --contacto xamoros53@mail.com
 
 añadir zona a 10-bajadas-datos.js
+subir nueva zona en carpeta data y 10-bajadas-datos.js a github
+
+/^^^^^^^^^^^^^^^^^^^^^^^^/
+
+para arrancar servidor local
+python -m http.server 8000
+
+http://localhost:8000
+
+/^^^^^^^^^^^^^^^^^^^^^^^^/
+
+arrancar brouter local 
+abrir powershell
+cd C:\brouter-1.7.10
+java -Xmx512M -Xms128M -DmaxRunningTime=300 -cp brouter-1.7.10-all.jar btools.server.RouteServer segments4 profiles2 customprofiles 17777 2    
+
+
+python generar.py extraer --zona teruel --pbf datos/aragon-latest.osm.pbf --sin-etiqueta
+python generar.py generar --zona teruel --contacto xamoros53@mail.com
