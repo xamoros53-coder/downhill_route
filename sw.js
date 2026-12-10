@@ -3,7 +3,7 @@
 //  · Bajadas (data/): se sirven al instante desde la copia y se actualizan en segundo plano.
 //  · Mapa base (OpenFreeMap) y relieve (AWS Terrain Tiles): lo que ya has visto queda guardado (tope de trozos).
 //  · Satélite, rutas (BRouter), búsqueda y demás servicios: siempre por red; sin cobertura no funcionan.
-const VERSION = "v1";
+const VERSION = "v2";
 const CACHE_APP = "ride-app-" + VERSION;
 const CACHE_DATOS = "ride-datos-v1";
 const CACHE_MAPA = "ride-mapa-v1";
@@ -18,7 +18,8 @@ const PRECARGA = [
   "./js/01-mapa.js", "./js/02-ubicacion.js", "./js/03-mapa-controles.js", "./js/04-estado.js", "./js/05-panel.js",
   "./js/06-mi-ruta.js", "./js/07-popup-punto.js", "./js/08-ui.js", "./js/09-bajadas-cache.js", "./js/10-bajadas-datos.js",
   "./js/11-bajadas-perfil.js", "./js/12-ficha.js", "./js/13-busqueda.js", "./js/14-ruta-mapa.js", "./js/15-perfil-altimetria.js",
-  "./js/16-generar-ruta.js", "./js/17-seguir.js", "./js/18-gpx-import.js", "./js/19-ajustes.js", "./js/20-diseno.js"
+  "./js/16-generar-ruta.js", "./js/17-seguir.js", "./js/18-gpx-import.js", "./js/19-ajustes.js", "./js/20-diseno.js", "./js/21-portada.js",
+  "./js/22-aviso.js", "./js/23-inicio-mapa.js", "./css/rediseno.css"
 ];
 
 self.addEventListener("install", (ev) => {

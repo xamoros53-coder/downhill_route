@@ -26,7 +26,7 @@
     <button id="portadaGo" type="button">Crear mi ruta</button>
   </div>
 </div>
-<script>try{if(sessionStorage.getItem("portadaVista")==="1"&&!/[?&]portada\b/.test(location.search))document.getElementById("portada").hidden=true}catch(e){}</script>
+<script>try{if((sessionStorage.getItem("portadaVista")==="1"||(localStorage.getItem("miRuta_v2")||"[]")!=="[]")&&!/[?&]portada\b/.test(location.search))document.getElementById("portada").hidden=true}catch(e){}</script>
 
 <div id="app">
   <div id="mapwrap">
@@ -158,5 +158,7 @@
 <script src="./js/19-ajustes.js"></script>
 <script src="./js/20-diseno.js"></script>
 <script src="./js/21-portada.js"></script>
+<script src="./js/22-aviso.js"></script>
+<script src="./js/23-inicio-mapa.js"></script>
 </body>
 </html>
