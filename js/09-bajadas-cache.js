@@ -89,8 +89,11 @@ async function iniciarApp() {
       if (nLocal) setEstado(`${nLocal} bajada${nLocal === 1 ? "" : "s"} recuperada${nLocal === 1 ? "" : "s"} de la caché. Mueve el mapa para ver más zonas.`);
     } else setEstado("Cargando las bajadas de tu zona…");
     map.on("moveend", programarCargaZona);
-    cargarZona(false);
-    try { ubic.centrarUnaVez(15); } catch (e) {}   // al abrir, centra el mapa en tu posición (si das permiso)
+    const hayRuta = await restaurarRutaLocal();
+    const zona = cargarZona(false);
+    if (hayRuta) zona.then(() => { if (rutaGenerada) setEstado(textoSinEvitar(rutaGenerada.segmentos)); });
+    // Sin nada que retomar, centra el mapa en tu posición (si das permiso)
+    if (!hayRuta && !miRuta.length) { try { ubic.centrarUnaVez(15); } catch (e) {} }
   } catch (e) {
     cargaLocalTerminada = true;
     setEstado("Error al iniciar el mapa: " + e.message);

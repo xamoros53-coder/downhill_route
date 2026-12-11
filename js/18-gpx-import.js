@@ -280,6 +280,7 @@ async function importarGPX(file) {
     dibujarRuta(segs);
     mostrarPerfil(segs, rutaGenerada.stats, [{ punto: true, lat: pts[0][0], lon: pts[0][1], nombre: lugarSalida ? `Punto 1 · ${lugarSalida}` : "Punto 1" }]);
     document.getElementById("btnGenerar").textContent = "Descargar GPX";
+    guardarRutaLocal([{ punto: true, lat: pts[0][0], lon: pts[0][1], nombre: lugarSalida ? `Punto 1 · ${lugarSalida}` : "Punto 1" }]);
     mostrarBotonSeguir(true);
     const diag = { datos: gpxDiagDatos(pts), rechazadas: kept.rechazadas || [], revisadas: kept.revisadas || 0 };
     gpxResumen(segs, diag);

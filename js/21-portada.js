@@ -6,7 +6,8 @@
   const forzar = new URLSearchParams(location.search).has("portada");   // ?portada=1 para probarla siempre
   let vista = false;
   try { vista = sessionStorage.getItem("portadaVista") === "1"; } catch (e) {}
-  const hayRuta = typeof miRuta !== "undefined" && miRuta.length > 0;   // con ruta guardada se va directo al mapa
+  let hayRuta = false;   // miRuta aún no está cargada en este momento: se mira lo guardado
+  try { hayRuta = localStorage.getItem("rutaGuardada") === "1" || JSON.parse(localStorage.getItem("miRuta_v2") || "[]").length > 0; } catch (e) {}   // con ruta guardada se va directo al mapa
   if (!forzar && (vista || hayRuta)) { quitar(); return; }
   if (app) app.inert = true;   // el mapa de detrás no recibe foco ni toques mientras se ve la portada
   const go = document.getElementById("portadaGo");
